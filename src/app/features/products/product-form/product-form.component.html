@@ -1,0 +1,82 @@
+<div class="mb-3">
+  <a routerLink="/products" class="text-muted">&larr; Volver a productos</a>
+  <h1 class="h3 mt-2 mb-0">{{ isEdit ? 'Editar producto' : 'Nuevo producto' }}</h1>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    @if (loading()) {
+      <p class="text-muted mb-0">Cargando producto…</p>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="form-group">
+          <label for="name">Nombre</label>
+          <input id="name" type="text" class="form-control" formControlName="name" maxlength="150" [class.is-invalid]="hasError('name')" />
+          @if (hasError('name')) {
+            <div class="invalid-feedback">
+              @if (form.controls.name.errors?.['required']) {
+                Ingresa el nombre del producto.
+              } @else if (form.controls.name.errors?.['maxlength']) {
+                El nombre no puede superar los 150 caracteres.
+              } @else {
+                {{ form.controls.name.errors?.['server'] }}
+              }
+            </div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="description">Descripción <span class="text-muted">(opcional)</span></label>
+          <textarea id="description" rows="3" class="form-control" formControlName="description" maxlength="500" [class.is-invalid]="hasError('description')"></textarea>
+          @if (hasError('description')) {
+            <div class="invalid-feedback">
+              {{ form.controls.description.errors?.['server'] ?? 'La descripción no puede superar los 500 caracteres.' }}
+            </div>
+          }
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-md-6">
+            <label for="price">Precio (S/)</label>
+            <input id="price" type="number" step="0.01" min="0" class="form-control" formControlName="price" [class.is-invalid]="hasError('price')" />
+            @if (hasError('price')) {
+              <div class="invalid-feedback">
+                @if (form.controls.price.errors?.['server']) {
+                  {{ form.controls.price.errors?.['server'] }}
+                } @else {
+                  Ingresa un precio mayor que 0.
+                }
+              </div>
+            }
+          </div>
+
+          <div class="form-group col-md-6">
+            <label for="stock">Stock</label>
+            <input id="stock" type="number" step="1" min="0" class="form-control" formControlName="stock" [class.is-invalid]="hasError('stock')" />
+            @if (hasError('stock')) {
+              <div class="invalid-feedback">
+                @if (form.controls.stock.errors?.['server']) {
+                  {{ form.controls.stock.errors?.['server'] }}
+                } @else {
+                  Ingresa un número entero igual o mayor que 0.
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="custom-control custom-switch mb-4">
+          <input id="isActive" type="checkbox" class="custom-control-input" formControlName="isActive" />
+          <label class="custom-control-label" for="isActive">Producto activo</label>
+        </div>
+
+        <div class="d-flex">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Crear producto' }}
+          </button>
+          <a routerLink="/products" class="btn btn-outline-secondary ml-2">Cancelar</a>
+        </div>
+      </form>
+    }
+  </div>
+</div>
